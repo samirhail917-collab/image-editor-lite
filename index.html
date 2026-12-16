@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumen Studio - Image Editor Lite</title><style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0a0a12;color:#f4f4fb;overflow-x:hidden}
+a{color:inherit;text-decoration:none}nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;padding:19px 6vw;background:#0a0a12d9;backdrop-filter:blur(12px);border-bottom:1px solid #ffffff1c}
+.logo{letter-spacing:.3em;font-weight:900}.logo span{color:#ff5ca8}.links a{margin-left:24px;opacity:.86}
+.hero{padding:132px 6vw 50px;text-align:center;background:radial-gradient(circle at 18% 0,#ff5ca844,transparent 40%),radial-gradient(circle at 84% 10%,#00d4ff38,transparent 42%)}
+.tag{display:inline-block;border:1px solid #ff5ca866;color:#ffb3dd;border-radius:999px;padding:8px 16px;letter-spacing:.18em;font-size:.75rem;text-transform:uppercase}
+h1{font-size:clamp(2.9rem,8vw,6rem);line-height:1;margin:20px 0}h1 .grad{background:linear-gradient(90deg,#ff5ca8,#8b5cff,#00d4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:650px;margin:auto;color:#c6c7da;line-height:1.75;font-size:1.08rem}
+.studio{display:grid;grid-template-columns:1.25fr .75fr;gap:26px;max-width:1180px;margin:44px auto 0;text-align:left}@media(max-width:900px){.studio{grid-template-columns:1fr}.links{display:none}}
+.panel{background:#141422;border:1px solid #ffffff22;border-radius:28px;padding:28px;box-shadow:0 30px 70px #000a}
+.stage{border:2px dashed #ffffff33;border-radius:22px;min-height:430px;display:grid;place-items:center;background:repeating-conic-gradient(#191928 0 25%,#12121e 0 50%) 0 0/28px 28px;overflow:hidden;transition:.3s}
+.stage.drag{border-color:#ff5ca8;background:#ff5ca822}canvas{max-width:100%;max-height:560px;display:block;border-radius:12px;box-shadow:0 24px 60px #000c}
+.drop{text-align:center;color:#b9bad0;padding:30px}.drop b{color:#fff;font-size:1.25rem;display:block;margin-bottom:8px}
+.btn{display:inline-block;border:0;border-radius:999px;padding:14px 26px;margin:18px 8px 0 0;background:linear-gradient(135deg,#ff5ca8,#8b5cff);color:#fff;font-weight:900;cursor:pointer;transition:.3s}
+.btn.ghost{background:transparent;border:1px solid #ffffff3a}.btn:hover{transform:translateY(-3px);box-shadow:0 16px 34px #8b5cff55}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.presets button{border:1px solid #ffffff2c;background:#ffffff0d;color:#fff;border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer}
+.presets button:hover{border-color:#ff5ca8}.ctl{margin:17px 0}.ctl label{display:flex;justify-content:space-between;color:#c6c7da;margin-bottom:7px}
+input[type=range]{width:100%;accent-color:#ff5ca8}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.tools button{flex:1;border:1px solid #ffffff2c;background:#ffffff0d;color:#fff;border-radius:14px;padding:13px 8px;font-weight:800;cursor:pointer}.tools button:hover{border-color:#00d4ff}
+section{padding:88px 6vw}h2{font-size:clamp(2.1rem,5vw,3.6rem);text-align:center;margin:0 0 12px}.sub{text-align:center;color:#b9bad0;margin-bottom:44px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:22px;max-width:1120px;margin:auto}
+.card{border:1px solid #ffffff20;border-radius:24px;padding:28px;background:#12121e;transition:.32s}.card:hover{transform:translateY(-9px);border-color:#ff5ca8}
+.card b{font-size:1.22rem}.card p{color:#b9bad0;line-height:1.65}footer{text-align:center;padding:44px;color:#8b8ca6;border-top:1px solid #ffffff1a}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .85s,transform .85s}.reveal.show{opacity:1;transform:none}
+</style></head><body>
+<nav><a class="logo" href="#">LUMEN<span>STUDIO</span></a><div class="links"><a href="#studio">Editor</a><a href="#features">Features</a></div></nav>
+<header class="hero"><span class="tag">Free · Open Source · MIT</span><h1>Edit photos like<br><span class="grad">a studio.</span></h1>
+<p class="lead">Drop in a photo, sculpt it with cinematic sliders and one-tap presets, then download your edit. Private, instant and entirely in your browser.</p>
+<div class="studio" id="studio"><div class="panel"><div class="stage" id="stage">
+<div class="drop" id="drop"><b>Drop an image here</b>or use the button below - JPG, PNG or WebP</div><canvas id="cv" style="display:none"></canvas></div>
+<input type="file" id="file" accept="image/*" hidden><button class="btn" id="open">Open image</button>
+<button class="btn ghost" id="sample">Try sample art</button><button class="btn" id="download">Download PNG</button>
+<div id="msg" style="color:#9be15d;margin-top:14px"></div></div>
+<div class="panel"><h3 style="margin-top:0">Presets</h3><div class="presets">
+<button data-p="none">Original</button><button data-p="cinema">Cinema</button><button data-p="golden">Golden Hour</button>
+<button data-p="noir">Noir</button><button data-p="vivid">Vivid</button><button data-p="fade">Soft Fade</button></div>
+<div id="sliders"></div><div class="tools"><button id="rotL">Rotate left</button><button id="rotR">Rotate right</button>
+<button id="flip">Flip</button><button id="reset">Reset</button></div></div></div></header>
+<section id="features"><h2 class="reveal">Small editor, serious polish</h2><p class="sub reveal">No uploads, no accounts, no waiting.</p><div class="cards">
+<article class="card reveal"><b>Seven pro sliders</b><p>Brightness, contrast, saturation, grayscale, sepia, blur and hue - live on canvas.</p></article>
+<article class="card reveal"><b>One-tap looks</b><p>Cinema, Golden Hour, Noir, Vivid and Soft Fade presets, then fine-tune.</p></article>
+<article class="card reveal"><b>Rotate &amp; flip</b><p>Straighten horizons and mirror compositions in one click.</p></article>
+<article class="card reveal"><b>Private by design</b><p>Your photo never leaves your device. Download a full-resolution PNG.</p></article></div></section>
+<footer>Lumen Studio - open source under the MIT licence. Free to use with credit.</footer>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+let img=null,angle=0,flipped=false;
+const defs=[['brightness','Brightness',0,200,100,'%'],['contrast','Contrast',0,200,100,'%'],['saturate','Saturation',0,250,100,'%'],
+['grayscale','Grayscale',0,100,0,'%'],['sepia','Sepia',0,100,0,'%'],['blur','Blur',0,12,0,'px'],['hue','Hue shift',-180,180,0,'deg']];
+const state={};defs.forEach(d=>{state[d[0]]=d[4];const wrap=document.createElement('div');wrap.className='ctl';
+ wrap.innerHTML='<label>'+d[1]+' <b id="v-'+d[0]+'">'+d[4]+d[5]+'</b></label><input type="range" id="s-'+d[0]+'" min="'+d[2]+'" max="'+d[3]+'" value="'+d[4]+'">';
+ $('sliders').append(wrap);wrap.querySelector('input').oninput=e=>{state[d[0]]=+e.target.value;$('v-'+d[0]).textContent=e.target.value+d[5];draw()}});
+function setState(patch){Object.assign(state,patch);defs.forEach(d=>{$('s-'+d[0]).value=state[d[0]];$('v-'+d[0]).textContent=state[d[0]]+d[5]});draw()}
+function filter(){return 'brightness('+state.brightness+'%) contrast('+state.contrast+'%) saturate('+state.saturate+'%) grayscale('+state.grayscale+'%) sepia('+state.sepia+'%) blur('+state.blur+'px) hue-rotate('+state.hue+'deg)'}
+function draw(){if(!img)return;const swap=Math.abs(angle)%180===90;cv.width=swap?img.height:img.width;cv.height=swap?img.width:img.height;
+ ctx.save();ctx.filter=filter();ctx.translate(cv.width/2,cv.height/2);ctx.rotate(angle*Math.PI/180);ctx.scale(flipped?-1:1,1);
+ ctx.drawImage(img,-img.width/2,-img.height/2);ctx.restore()}
+function load(src){const i=new Image();i.onload=()=>{img=i;angle=0;flipped=false;cv.style.display='block';$('drop').style.display='none';draw();$('msg').textContent='Image loaded - make it beautiful.'};i.src=src}
+$('open').onclick=()=>$('file').click();$('file').onchange=e=>{if(e.target.files[0])load(URL.createObjectURL(e.target.files[0]))};
+const stage=$('stage');['dragover','dragenter'].forEach(ev=>stage.addEventListener(ev,e=>{e.preventDefault();stage.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>stage.addEventListener(ev,e=>{e.preventDefault();stage.classList.remove('drag')}));
+stage.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)load(URL.createObjectURL(f))});
+$('sample').onclick=()=>{const c=document.createElement('canvas');c.width=1100;c.height=720;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,1100,720);g.addColorStop(0,'#2a1450');g.addColorStop(.55,'#a31e63');g.addColorStop(1,'#f2a541');
+ x.fillStyle=g;x.fillRect(0,0,1100,720);x.fillStyle='#ffe9ad';x.beginPath();x.arc(790,210,105,0,7);x.fill();
+ x.fillStyle='#160a2acc';x.beginPath();x.moveTo(0,720);x.lineTo(300,360);x.lineTo(560,720);x.fill();
+ x.beginPath();x.moveTo(380,720);x.lineTo(720,300);x.lineTo(1100,720);x.fill();load(c.toDataURL())};
+const presets={none:{brightness:100,contrast:100,saturate:100,grayscale:0,sepia:0,blur:0,hue:0},
+cinema:{brightness:96,contrast:122,saturate:88,grayscale:0,sepia:18,blur:0,hue:-8},
+golden:{brightness:108,contrast:108,saturate:135,grayscale:0,sepia:42,blur:0,hue:-12},
+noir:{brightness:102,contrast:135,saturate:0,grayscale:100,sepia:0,blur:0,hue:0},
+vivid:{brightness:106,contrast:116,saturate:185,grayscale:0,sepia:0,blur:0,hue:6},
+fade:{brightness:112,contrast:82,saturate:72,grayscale:0,sepia:22,blur:0,hue:0}};
+document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>setState(presets[b.dataset.p]));
+$('rotL').onclick=()=>{angle-=90;draw()};$('rotR').onclick=()=>{angle+=90;draw()};$('flip').onclick=()=>{flipped=!flipped;draw()};
+$('reset').onclick=()=>{angle=0;flipped=false;setState(presets.none)};
+$('download').onclick=()=>{if(!img){$('msg').textContent='Open an image first.';return}
+ const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='edited-image.png';a.click();$('msg').textContent='Downloaded your edit.'};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script></body></html>
